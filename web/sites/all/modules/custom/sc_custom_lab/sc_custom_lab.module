@@ -1,0 +1,35 @@
+<?php
+
+/**
+ * @file
+ * Main module file for the SC Custom Lab module.
+ */
+
+/**
+ * Implements hook_menu().
+ */
+function sc_custom_lab_menu() {
+  $items = array();
+
+  $items['admin/config/sc-custom-lab'] = array(
+    'title' => 'SC Custom Lab',
+    'description' => 'Custom Drupal 7 module lab page.',
+    'page callback' => 'sc_custom_lab_page',
+    'access arguments' => array('administer site configuration'),
+    'type' => MENU_NORMAL_ITEM,
+  );
+
+  return $items;
+}
+
+/**
+ * Page callback for the custom admin page.
+ */
+function sc_custom_lab_page() {
+  $output = '';
+  $output .= '<h2>SC Custom Lab</h2>';
+  $output .= '<p>This is the first custom admin page of the Drupal 7 custom module lab.</p>';
+  $output .= '<p>The module is loaded correctly, hook_menu() is working, and the page callback is being executed.</p>';
+
+  return $output;
+}

@@ -1,0 +1,5 @@
+name = SC Custom Lab
+description = Custom module lab for Drupal 7 learning.
+core = 7.x
+package = Simone Custom
+version = 7.x-1.0
