@@ -1,0 +1,55 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the SC Custom Lab module.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function sc_custom_lab_schema() {
+  $schema = array();
+
+  $schema['sc_custom_lab_entry'] = array(
+    'description' => 'Stores entries submitted from the SC Custom Lab storage form.',
+    'fields' => array(
+      'id' => array(
+        'description' => 'Primary Key: Unique entry ID.',
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ),
+      'title' => array(
+        'description' => 'Entry title.',
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+      ),
+      'message' => array(
+        'description' => 'Entry message.',
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => TRUE,
+      ),
+      'enabled' => array(
+        'description' => 'Flag indicating whether the entry is enabled.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+      ),
+      'created' => array(
+        'description' => 'Unix timestamp of creation time.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+      ),
+    ),
+    'primary key' => array('id'),
+  );
+
+  return $schema;
+}
