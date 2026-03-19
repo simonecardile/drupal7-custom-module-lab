@@ -6,6 +6,7 @@ if [ ! -f .env ]; then
 fi
 
 mkdir -p web/sites/default/files
+touch web/sites/default/files/.gitkeep
 
 if [ ! -f web/sites/default/settings.php ]; then
   cp web/sites/default/default.settings.php web/sites/default/settings.php

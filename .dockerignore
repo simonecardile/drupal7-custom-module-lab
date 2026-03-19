@@ -2,5 +2,5 @@
 .gitignore
 .env
 README.md
-web/sites/default/files
 web/sites/default/settings.php
+web/sites/default/files

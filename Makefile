@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help bootstrap build up down restart reset-db fix-permissions logs logs-app logs-mysql logs-adminer ps shell-app shell-mysql db-tables
+.PHONY: help bootstrap build up down restart reset-db fix-permissions logs logs-app logs-mysql logs-adminer ps shell-app shell-mysql db-tables db-custom-table
 
 help:
 	@echo "Available commands:"
@@ -19,6 +19,7 @@ help:
 	@echo "  make shell-app        - open a shell in app container"
 	@echo "  make shell-mysql      - open a shell in mysql container"
 	@echo "  make db-tables        - list Drupal tables"
+	@echo "  make db-custom-table  - query custom module table"
 
 bootstrap:
 	./scripts/bootstrap.sh
@@ -64,3 +65,6 @@ shell-mysql:
 
 db-tables:
 	docker compose exec mysql mysql -udrupal -pdrupal drupal7 -e "SHOW TABLES;"
+
+db-custom-table:
+	docker compose exec mysql mysql -udrupal -pdrupal drupal7 -e "SELECT id, title, enabled, created FROM sc_custom_lab_entry ORDER BY id DESC;"
