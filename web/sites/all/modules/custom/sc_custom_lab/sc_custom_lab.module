@@ -14,22 +14,121 @@ function sc_custom_lab_menu() {
   $items['admin/config/sc-custom-lab'] = array(
     'title' => 'SC Custom Lab',
     'description' => 'Custom Drupal 7 module lab page.',
-    'page callback' => 'sc_custom_lab_page',
+    'page callback' => 'sc_custom_lab_overview_page',
     'access arguments' => array('administer site configuration'),
     'type' => MENU_NORMAL_ITEM,
+  );
+
+  $items['admin/config/sc-custom-lab/overview'] = array(
+    'title' => 'Overview',
+    'page callback' => 'sc_custom_lab_overview_page',
+    'access arguments' => array('administer site configuration'),
+    'type' => MENU_DEFAULT_LOCAL_TASK,
+  );
+
+  $items['admin/config/sc-custom-lab/settings'] = array(
+    'title' => 'Settings',
+    'page callback' => 'drupal_get_form',
+    'page arguments' => array('sc_custom_lab_settings_form'),
+    'access arguments' => array('administer site configuration'),
+    'type' => MENU_LOCAL_TASK,
   );
 
   return $items;
 }
 
 /**
- * Page callback for the custom admin page.
+ * Overview page callback.
  */
-function sc_custom_lab_page() {
+function sc_custom_lab_overview_page() {
+  $saved_title = variable_get('sc_custom_lab_saved_title', 'Default custom title');
+  $saved_message = variable_get('sc_custom_lab_saved_message', 'No custom message saved yet.');
+  $saved_enabled = variable_get('sc_custom_lab_saved_enabled', 0);
+
   $output = '';
   $output .= '<h2>SC Custom Lab</h2>';
   $output .= '<p>This is the first custom admin page of the Drupal 7 custom module lab.</p>';
   $output .= '<p>The module is loaded correctly, hook_menu() is working, and the page callback is being executed.</p>';
 
+  $output .= '<h3>Saved values</h3>';
+  $output .= '<ul>';
+  $output .= '<li><strong>Saved title:</strong> ' . check_plain($saved_title) . '</li>';
+  $output .= '<li><strong>Saved message:</strong> ' . check_plain($saved_message) . '</li>';
+  $output .= '<li><strong>Feature enabled:</strong> ' . ($saved_enabled ? 'Yes' : 'No') . '</li>';
+  $output .= '</ul>';
+
+  $output .= '<p><a href="' . url('admin/config/sc-custom-lab/settings') . '">Open settings form</a></p>';
+
   return $output;
+}
+
+/**
+ * Form builder for the custom lab settings form.
+ */
+function sc_custom_lab_settings_form($form, &$form_state) {
+  $form['saved_title'] = array(
+    '#type' => 'textfield',
+    '#title' => t('Custom title'),
+    '#default_value' => variable_get('sc_custom_lab_saved_title', 'Default custom title'),
+    '#required' => TRUE,
+    '#maxlength' => 255,
+    '#description' => t('This value will be saved using variable_set().'),
+  );
+
+  $form['saved_message'] = array(
+    '#type' => 'textarea',
+    '#title' => t('Custom message'),
+    '#default_value' => variable_get('sc_custom_lab_saved_message', 'No custom message saved yet.'),
+    '#required' => TRUE,
+    '#description' => t('This message will be shown on the overview page.'),
+  );
+
+  $form['saved_enabled'] = array(
+    '#type' => 'checkbox',
+    '#title' => t('Enable feature flag'),
+    '#default_value' => variable_get('sc_custom_lab_saved_enabled', 0),
+  );
+
+  $form['actions'] = array(
+    '#type' => 'actions',
+  );
+
+  $form['actions']['submit'] = array(
+    '#type' => 'submit',
+    '#value' => t('Save settings'),
+  );
+
+  return $form;
+}
+
+/**
+ * Validation handler for the custom lab settings form.
+ */
+function sc_custom_lab_settings_form_validate($form, &$form_state) {
+  $title = trim($form_state['values']['saved_title']);
+  $message = trim($form_state['values']['saved_message']);
+
+  if ($title === '') {
+    form_set_error('saved_title', t('Custom title is required.'));
+  }
+
+  if (drupal_strlen($title) < 3) {
+    form_set_error('saved_title', t('Custom title must be at least 3 characters long.'));
+  }
+
+  if ($message === '') {
+    form_set_error('saved_message', t('Custom message is required.'));
+  }
+}
+
+/**
+ * Submit handler for the custom lab settings form.
+ */
+function sc_custom_lab_settings_form_submit($form, &$form_state) {
+  variable_set('sc_custom_lab_saved_title', trim($form_state['values']['saved_title']));
+  variable_set('sc_custom_lab_saved_message', trim($form_state['values']['saved_message']));
+  variable_set('sc_custom_lab_saved_enabled', (int) !empty($form_state['values']['saved_enabled']));
+
+  drupal_set_message(t('SC Custom Lab settings have been saved.'));
+  $form_state['redirect'] = 'admin/config/sc-custom-lab';
 }
